@@ -46,11 +46,12 @@ def medidas(ruta):
         return None
 
 
-def pagina(titulo, desc, ruta_url, img, destino, extra_ld=None, grande=False):
+def pagina(titulo, desc, ruta_url, img, destino, extra_ld=None, grande=False, og_portada=False):
     """Devuelve el HTML de una página para compartir. destino = hash del catálogo (sin '#')."""
     e = html.escape
     url = f"{BASE}/{ruta_url}"
-    og = IMG_DEFECTO  # Elman (19 dic): al compartir se ve siempre la imagen por defecto, también en libros y autores
+    # Elman (21 dic): el enlace de un libro muestra su portada; inicio, categorías y marcas, la imagen por defecto.
+    og = img if og_portada and os.path.exists(img) else IMG_DEFECTO
     m = medidas(og) if os.path.exists(og) else (1200, 630)
     wh = f'<meta property="og:image:width" content="{m[0]}"><meta property="og:image:height" content="{m[1]}">' if m else ""
     ld = f'<script type="application/ld+json">{json.dumps(extra_ld, ensure_ascii=False)}</script>' if extra_ld else ""
@@ -106,7 +107,7 @@ def main():
               "url": f"{BASE}/libro/{s}/", "image": url_img(img), "description": desc}
         if autores:
             ld["author"] = [{"@type": "Person", "name": a} for a in autores]
-        escribir("libro", s, pagina(b["titulo"], desc, f"libro/{s}/", img, s, ld))
+        escribir("libro", s, pagina(b["titulo"], desc, f"libro/{s}/", img, s, ld, og_portada=True))
         for c in b.get("categorias") or []:
             por_cat.setdefault(c, []).append(b)
         for a in autores:
