@@ -1,0 +1,13 @@
+{
+ "activo": false,
+ "canal": "-1001861079556",
+ "intervalo_min": 720,
+ "dias_sin_repetir": 30,
+ "hora_desde": 6,
+ "hora_hasta": 22,
+ "portada": true,
+ "plantillas": [
+  "📖 {titulo} PDF Gratis 👉  {url}",
+  "📚 {titulo}\n✍️ {autor}\n\nDescárgalo gratis en PDF 👉 {url}"
+ ]
+}

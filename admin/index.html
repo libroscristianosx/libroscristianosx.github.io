@@ -70,6 +70,7 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;paddi
 <button class="tab" role="tab" data-t="metricas">Métricas</button>
 <button class="tab" role="tab" data-t="clics">Descargas y clics</button>
 <button class="tab" role="tab" data-t="donar">Donaciones</button>
+<button class="tab" role="tab" data-t="telegram">Telegram</button>
 <button class="tab" role="tab" data-t="ajustes">Ajustes</button>
 <button class="tab" id="salir">Cerrar sesión</button></div></div></div>
 
@@ -162,6 +163,45 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;paddi
 <div class="card" style="margin-top:14px"><h2>Aportes recibidos</h2>
 <p>Los aportes, los mensajes y los pagos los ves en tu panel de Ko-fi: <a href="https://ko-fi.com/manage/supportreceived" target="_blank" rel="noopener">abrir mis aportes en Ko-fi</a>.</p>
 <p class="hint">El catálogo no puede guardar los avisos automáticos de Ko-fi porque GitHub Pages no tiene servidor que los reciba. Lo que sí cuenta el panel son los clics en «Donar»: aparecen en Umami como el evento <code>donar</code> (pestaña Descargas y clics).</p></div>
+</section>
+<section id="v-telegram" hidden>
+<div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h2 style="flex:0 1 auto">Publicación automática en Telegram</h2><span id="tg-est" style="flex:0 1 auto"></span></div>
+<p class="hint">Cada media hora GitHub revisa si toca publicar. Si toca, manda al canal la portada y el texto de un libro del catálogo con enlace a su página. No repite un libro dentro de los días que elijas.</p>
+<div class="k" id="tg-k"></div>
+<div class="row" style="margin-top:6px"><button class="b3" id="tg-comp" style="flex:0 0 auto">Comprobar conexión</button><button class="b3" id="tg-rec" style="flex:0 0 auto">Actualizar</button></div>
+<p class="hint" id="tg-msg" role="status"></p>
+<details id="tg-pasos" style="margin-top:12px"><summary><b>Conectar el bot (una sola vez)</b></summary><ol>
+<li>Copia la clave de tu bot (la da <b>@BotFather</b> en Telegram con /mybots › tu bot › API Token). Es la misma que usabas en WordPress.</li>
+<li>Abre <a href="https://github.com/libroscristianosx/libroscristianosx.github.io/settings/secrets/actions/new" target="_blank" rel="noopener">GitHub › Nuevo secreto de Actions</a>.</li>
+<li><b>Name:</b> <code>TELEGRAM_BOT_TOKEN</code>. <b>Secret:</b> pega la clave. Pulsa <b>Add secret</b>.</li>
+<li>El bot debe ser administrador del canal con permiso para publicar.</li>
+<li>Vuelve aquí y pulsa «Comprobar conexión».</li></ol>
+<p class="hint">La clave queda guardada en GitHub como secreto: no aparece en el catálogo, en este panel ni en el registro.</p></details></div>
+
+<div class="card"><h2>Ajustes</h2>
+<label style="display:block;margin:12px 0;font-weight:700"><input type="checkbox" id="tg-act"> Publicar automáticamente</label>
+<label class="l" for="tg-canal">Canal o grupo</label><input id="tg-canal" type="text" placeholder="@micanal o -100…" autocomplete="off" spellcheck="false">
+<p class="hint">El nombre público del canal con @ (por ejemplo @libroscristianosx) o su número (-100…).</p>
+<div class="row">
+<div><label class="l" for="tg-int">Cada cuántas horas</label><input id="tg-int" type="text" inputmode="decimal"></div>
+<div><label class="l" for="tg-dias">No repetir un libro en (días)</label><input id="tg-dias" type="text" inputmode="numeric"></div></div>
+<div class="row">
+<div><label class="l" for="tg-desde">Publicar desde (hora de Costa Rica)</label><select id="tg-desde"></select></div>
+<div><label class="l" for="tg-hasta">Hasta</label><select id="tg-hasta"></select></div></div>
+<label style="display:block;margin:14px 0 0"><input type="checkbox" id="tg-port"> Mandar la portada del libro con el texto</label>
+<label class="l" for="tg-pl">Plantillas del mensaje</label><textarea id="tg-pl" rows="8"></textarea>
+<p class="hint">Separa cada plantilla con una línea que diga <code>---</code>. Se usan por turnos (prueba A/B). Puedes usar {titulo}, {autor}, {categoria}, {resumen} y {url} (enlace a la página del libro).</p>
+<div class="row" style="margin-top:12px"><button class="b" id="tg-g" style="flex:0 0 auto">Guardar</button><span id="tg-gm"></span></div></div>
+
+<div class="card"><h2>Publicar ahora o probar</h2>
+<label class="l" for="tg-lib">Libro (vacío = uno al azar)</label><input id="tg-lib" type="search" list="dl-tglib" placeholder="Escribe el título" autocomplete="off">
+<label class="l" for="tg-pchat">Enviar la prueba a (vacío = el canal de arriba)</label><input id="tg-pchat" type="text" placeholder="@otrocanal o -100… de un grupo de prueba" autocomplete="off" spellcheck="false">
+<div class="row" style="margin-top:12px"><button class="b3" id="tg-prueba" style="flex:0 0 auto">Enviar prueba</button><button class="b" id="tg-ya" style="flex:0 0 auto">Publicar ahora en el canal</button><button class="b3" id="tg-cola-add" style="flex:0 0 auto">Poner en cola</button></div>
+<p class="hint">«Publicar ahora» y «Enviar prueba» salen en uno o dos minutos. Lo que está en cola sale primero en los próximos turnos automáticos.</p>
+<h3 style="margin:18px 0 8px">En cola</h3><div id="tg-cola"></div></div>
+
+<h3 style="margin:22px 0 8px">Últimas publicaciones</h3><p class="hint" style="margin:0 0 8px">Hora de Costa Rica.</p>
+<div class="tw"><table><thead><tr><th>Fecha</th><th>Libro</th><th class="hide-m">Plantilla</th><th>Resultado</th></tr></thead><tbody id="tg-reg"></tbody></table></div>
 </section>
 <section id="v-ajustes" hidden>
 <div class="card"><h2>Peticiones</h2>
@@ -262,11 +302,11 @@ $('f-config').onsubmit=async e=>{e.preventDefault();$('e-config').textContent=''
 const RECONF={on:false};
 $('b-borrar0').onclick=()=>{RECONF.on=true;mostrarLogin();};
 function salir(venc){['lcx_tok','lcx_ses','lcx_url'].forEach(k=>sessionStorage.removeItem(k));TOK='';
- if(!venc)location.reload();else{$('tabs').hidden=true;['libros','peticiones','metricas','clics','ajustes'].forEach(v=>$('v-'+v).hidden=true);mostrarLogin('Tu clave de GitHub ya no es válida o venció. Toca «Olvidé la contraseña» y configura con una clave nueva.');}}
+ if(!venc)location.reload();else{$('tabs').hidden=true;['libros','peticiones','metricas','clics','donar','telegram','ajustes'].forEach(v=>$('v-'+v).hidden=true);mostrarLogin('Tu clave de GitHub ya no es válida o venció. Toca «Olvidé la contraseña» y configura con una clave nueva.');}}
 $('salir').onclick=()=>salir(false);
-function vista(t){['libros','peticiones','metricas','clics','donar','ajustes'].forEach(v=>$('v-'+v).hidden=v!==t);
+function vista(t){['libros','peticiones','metricas','clics','donar','telegram','ajustes'].forEach(v=>$('v-'+v).hidden=v!==t);
  document.querySelectorAll('.tab[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
- if(t==='peticiones')peticiones();if(t==='metricas'||t==='clics')metricas(t);if(t==='ajustes')ajustes();if(t==='donar')donar();history.replaceState(null,'','#'+t);}
+ if(t==='peticiones')peticiones();if(t==='metricas'||t==='clics')metricas(t);if(t==='ajustes')ajustes();if(t==='donar')donar();if(t==='telegram')telegram();history.replaceState(null,'','#'+t);}
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>vista(b.dataset.t));
 
 async function iniciar(){
@@ -281,7 +321,7 @@ async function iniciar(){
  $('lcat').innerHTML='<option value="">Todas las categorías</option>'+CATS.map(x=>`<option>${esc(x)}</option>`).join('');
  $('laut').innerHTML='<option value="">Todas las marcas</option>'+AUTS.map(x=>`<option>${esc(x)}</option>`).join('');
  document.body.insertAdjacentHTML('beforeend',`<datalist id="dl-cat">${CATS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dl-aut">${AUTS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`);
- libros();const h=location.hash.slice(1);vista(['peticiones','metricas','clics','donar','ajustes'].includes(h)?h:'libros');
+ libros();const h=location.hash.slice(1);vista(['peticiones','metricas','clics','donar','telegram','ajustes'].includes(h)?h:'libros');
  cargarFilas().then(()=>contarPend()).catch(()=>{});
 }
 
@@ -550,6 +590,67 @@ $('kfq').onclick=async()=>{const m=$('kfm-msg');if(!CFG.kofi){m.textContent='Ko-
  $('kfq').disabled=true;m.textContent='Quitando…';
  try{CFG=await cambiar('config.json',x=>{x=x||{};delete x.kofi;return x;},'Panel: quitar Ko-fi del botón Donar',1,{});donar();m.innerHTML='<span class="ok">Listo. El botón vuelve a la página de donaciones de libroscristianosx.com.</span>';}
  catch(e){m.innerHTML=`<span class="err">No se pudo: ${esc(e.message)}</span>`;}finally{$('kfq').disabled=false;}};
+
+
+/* ---------- Telegram ---------- */
+let TG={cfg:null,sha:null,reg:{},cola:[]};
+const crFecha=t=>new Date(t*1000).toLocaleString('es-CR',{timeZone:'America/Costa_Rica',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const tgLibro=v=>{v=String(v||'').trim();if(!v)return null;const n=norm(v);return B.find(b=>b.t===v)||B.find(b=>b.nt===n)||B.find(b=>b.s===v)||null;};
+async function telegram(){
+ if(!$('dl-tglib'))document.body.insertAdjacentHTML('beforeend',`<datalist id="dl-tglib">${B.map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>`);
+ const hs=Array.from({length:25},(_,h)=>`<option value="${h}">${h===24?'24:00 (medianoche)':h+':00'}</option>`).join('');
+ if(!$('tg-desde').options.length){$('tg-desde').innerHTML=hs;$('tg-hasta').innerHTML=hs;}
+ $('tg-msg').textContent='Cargando…';
+ try{const [c,r,q]=await Promise.all([leer('telegram/config.json'),leer('telegram/registro.json'),leer('telegram/cola.json')]);
+  TG.cfg=c.data||{};TG.reg=r.data||{};TG.cola=(q.data&&q.data.cola)||[];$('tg-msg').textContent='';tgForm();tgPintar();}
+ catch(e){$('tg-msg').innerHTML=`<span class="err">No se pudo leer: ${esc(e.message)}</span>`;}}
+function tgForm(){const c=TG.cfg;$('tg-act').checked=!!c.activo;$('tg-canal').value=c.canal||'';
+ $('tg-int').value=String(+(((c.intervalo_min||720)/60).toFixed(2)));$('tg-dias').value=c.dias_sin_repetir??30;
+ $('tg-desde').value=c.hora_desde??6;$('tg-hasta').value=c.hora_hasta??22;$('tg-port').checked=c.portada!==false;
+ $('tg-pl').value=(c.plantillas||[]).join('\n---\n');}
+function tgPintar(){const c=TG.cfg,r=TG.reg,cx=r.conexion,pub=(r.publicados||[]);
+ $('tg-est').innerHTML=c.activo?'<span class="tag" style="background:var(--gbg);color:var(--green)">Encendida</span>':'<span class="tag">Apagada</span>';
+ const reales=pub.filter(x=>!x.prueba&&!x.error),ult=r.ultimo?crFecha(r.ultimo):'Nunca';
+ const prox=c.activo&&r.ultimo?crFecha(r.ultimo+(c.intervalo_min||720)*60):(c.activo?'En la próxima media hora':'—');
+ const cxTxt=!cx?'Sin comprobar':cx.ok?(cx.canal?(cx.puede_publicar?'Lista':'El bot no puede publicar'):'Bot conectado'):'Con error';
+ $('tg-k').innerHTML=`<div><small>Conexión</small><b style="font-size:18px">${esc(cxTxt)}</b></div><div><small>Última publicación</small><b style="font-size:18px">${esc(ult)}</b></div><div><small>Próxima (aprox.)</small><b style="font-size:18px">${esc(prox)}</b></div><div><small>Publicados (últ. 30 días)</small><b>${reales.filter(x=>x.t>Date.now()/1000-30*86400).length}</b></div>`;
+ if(cx)$('tg-msg').innerHTML=cx.ok?`Bot ${esc(cx.bot||'')}${cx.canal?` · canal «${esc(cx.canal)}» ${esc(cx.canal_usuario||'')}${cx.puede_publicar?'':' · <span class="err">dale permiso de publicar en el canal</span>'}`:''} · comprobado ${esc(crFecha(cx.t))}`:`<span class="err">${esc(cx.error||'Error')}</span>`+(String(cx.error||'').includes('TELEGRAM_BOT_TOKEN')?' Sigue los pasos de «Conectar el bot».':'');
+ if(!cx||!cx.ok)$('tg-pasos').open=true;
+ const pls=c.plantillas||[];
+ $('tg-reg').innerHTML=pub.slice(0,40).map(x=>`<tr><td>${esc(crFecha(x.t))}</td><td><a href="../#${esc(x.slug)}" target="_blank" rel="noopener">${esc(x.titulo||x.slug)}</a>${x.prueba?' <span class="tag">prueba</span>':''}</td><td class="hide-m">${x.plantilla!=null?String.fromCharCode(65+x.plantilla):''}</td><td>${x.error?`<span class="err" style="margin:0">${esc(x.error)}</span>`:x.enlace?`<a href="${esc(x.enlace)}" target="_blank" rel="noopener">Ver en Telegram</a>`:'<span class="ok">Enviado</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="cnt">Todavía no hay publicaciones.</td></tr>';
+ $('tg-cola').innerHTML=TG.cola.length?TG.cola.map(s=>{const b=B.find(x=>x.s===s);return `<div class="row" style="margin:4px 0"><span style="flex:1 1 auto">${esc(b?b.t:s)}</span><button class="b3 sm" data-tgq="${esc(s)}" style="flex:0 0 auto">Quitar</button></div>`;}).join(''):'<p class="cnt">Vacía. Los libros salen al azar.</p>';
+ document.querySelectorAll('[data-tgq]').forEach(x=>x.onclick=()=>tgCola(c=>c.filter(s=>s!==x.dataset.tgq),'Quitado de la cola'));}
+$('tg-g').onclick=async()=>{const m=$('tg-gm'),h=parseFloat(String($('tg-int').value).replace(',','.')),d=parseInt($('tg-dias').value,10);
+ const canal=$('tg-canal').value.trim(),pl=$('tg-pl').value.split(/\n\s*---\s*\n/).map(x=>x.trim()).filter(Boolean);
+ if(!(h>=0.5&&h<=720)){m.innerHTML='<span class="err">Las horas deben ir de 0,5 a 720.</span>';return;}
+ if(!(d>=0&&d<=3650)){m.innerHTML='<span class="err">Los días deben ir de 0 a 3650.</span>';return;}
+ if(canal&&!/^(@[A-Za-z0-9_]{4,}|-?\d{5,})$/.test(canal)){m.innerHTML='<span class="err">El canal debe ser @nombre o un número como -100….</span>';return;}
+ if($('tg-act').checked&&!canal){m.innerHTML='<span class="err">Escribe el canal antes de encender la publicación.</span>';return;}
+ if(!pl.length||!pl.every(x=>x.includes('{url}'))){m.innerHTML='<span class="err">Cada plantilla debe llevar {url} para que la gente llegue al libro.</span>';return;}
+ $('tg-g').disabled=true;m.textContent='Guardando…';
+ try{TG.cfg=await cambiar('telegram/config.json',c=>({...(c||{}),activo:$('tg-act').checked,canal,intervalo_min:Math.round(h*60),dias_sin_repetir:d,hora_desde:+$('tg-desde').value,hora_hasta:+$('tg-hasta').value,portada:$('tg-port').checked,plantillas:pl}),'Panel: ajustes de Telegram',1,{});
+  m.innerHTML='<span class="ok">Guardado. Se aplica en la próxima revisión (cada media hora).</span>';tgPintar();}
+ catch(e){m.innerHTML=`<span class="err">No se pudo: ${esc(e.message)}</span>`;}finally{$('tg-g').disabled=false;}};
+async function tgCola(fn,ok){try{const d=await cambiar('telegram/cola.json',c=>({cola:fn((c&&c.cola)||[])}),'Panel: cola de Telegram',1,{cola:[]});TG.cola=d.cola;tgPintar();toast(ok);}catch(e){toast('No se pudo: '+e.message);}}
+$('tg-cola-add').onclick=()=>{const b=tgLibro($('tg-lib').value);if(!b){toast('Elige un libro de la lista.');return;}if(TG.cola.includes(b.s)){toast('Ya está en la cola.');return;}tgCola(c=>[...c,b.s],'Puesto en cola');$('tg-lib').value='';};
+async function tgOrden(o,boton,espera){const m=$('tg-msg');boton.disabled=true;
+ try{const f=await leer('telegram/orden.json');if(f.sha){m.innerHTML='<span class="err">Ya hay una orden en curso. Espera un minuto.</span>';return;}
+  const antes=JSON.stringify(TG.reg.publicados&&TG.reg.publicados[0]||null)+JSON.stringify(TG.reg.conexion||null);
+  await escribir('telegram/orden.json',{...o,ts:Date.now()},null,'Panel: orden para Telegram',1);m.textContent=espera;
+  for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,5000));const r=await leer('telegram/registro.json');const ahora=JSON.stringify(r.data&&r.data.publicados&&r.data.publicados[0]||null)+JSON.stringify(r.data&&r.data.conexion||null);
+   if(ahora!==antes){TG.reg=r.data;const q=await leer('telegram/cola.json');TG.cola=(q.data&&q.data.cola)||[];tgPintar();const x=TG.reg.publicados[0];if(o.accion!=='comprobar'&&x)toast(x.error?'Telegram dio un error: '+x.error:'Enviado');return;}}
+  m.textContent='GitHub todavía no termina. Pulsa «Actualizar» en un minuto.';}
+ catch(e){m.innerHTML=`<span class="err">No se pudo: ${esc(e.message)}</span>`;}finally{boton.disabled=false;}}
+$('tg-comp').onclick=()=>tgOrden({accion:'comprobar',chat:$('tg-canal').value.trim()||undefined},$('tg-comp'),'Comprobando con Telegram… (tarda un minuto)');
+$('tg-rec').onclick=()=>telegram();
+$('tg-prueba').onclick=()=>{const v=$('tg-lib').value.trim(),b=tgLibro(v);if(v&&!b){toast('Elige un libro de la lista.');return;}
+ const ch=$('tg-pchat').value.trim()||TG.cfg.canal||'';if(!ch){toast('Escribe a dónde mandar la prueba.');return;}
+ if(!confirm(`Se enviará un mensaje de prueba a ${ch}. Si es tu canal público, lo verán tus seguidores. ¿Enviar?`))return;
+ tgOrden({accion:'prueba',slug:b?b.s:undefined,chat:ch},$('tg-prueba'),'Enviando la prueba… (tarda un minuto)');};
+$('tg-ya').onclick=()=>{const v=$('tg-lib').value.trim(),b=tgLibro(v);if(v&&!b){toast('Elige un libro de la lista.');return;}
+ if(!TG.cfg.canal){toast('Guarda primero el canal.');return;}
+ if(!confirm(`Se publicará ${b?'«'+b.t+'»':'un libro al azar'} en ${TG.cfg.canal}. ¿Publicar?`))return;
+ tgOrden({accion:'publicar',slug:b?b.s:undefined},$('tg-ya'),'Publicando… (tarda un minuto)');};
 
 /* ---------- Ajustes ---------- */
 function ajustes(){$('aurl').value=CFG.peticiones_url||'';$('aw3').value=CFG.web3forms||'';$('pasos').innerHTML=pasosHTML();mostrarCodigo();$('quien').textContent='Entras con tu usuario y contraseña desde cualquier equipo. Tu clave de GitHub está guardada cifrada con tu contraseña.';$('anu').value='';;}
